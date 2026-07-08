@@ -1,0 +1,52 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+:root{
+    --headerhv:4rem;
+    --footer:40px;
+    
+}
+body{
+    min-height: 100vh;
+   display: flex;
+   flex-direction: column;
+}
+header{
+
+    position: sticky;
+    top: 0;
+    height: var(--headerhv);
+     background-color: rgb(110, 65, 7);
+}main{
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+ background-color: rgb(15, 125, 221);
+ height: var(--main);
+
+}
+.container{
+    width: 321px;
+    height: 321px;
+    border:1px solid transparent;
+    background-color: black;
+    display: grid;
+    gap:10px;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows:repeat(3, 100px) ;
+ }
+ .sub-container{
+        width:100px ;
+        height: 100px;
+        border:1px solid transparent;
+       text-align: center;
+        background-color: aliceblue;
+    }
+footer{
+    height: var(--footer);
+ background-color: rgb(181, 15, 92);
+}
