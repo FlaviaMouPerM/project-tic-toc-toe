@@ -6,12 +6,16 @@
 // for (let i = 0; i < boards.length; i++) {
 //   boards[i] = new Array(3).fill('');
 // }
-const subContainer = document.querySelectorAll(".sub-container");
-const board = [];
 
-console.log("board", board);
-function gameboard() {
-  //criando tabuleiro
+// TODO: TODOS OS QUERY SELECTORS VAO PARA O UI CONTROLLER
+// const form = document.querySelector(".my-form");
+// const subContainer = document.querySelectorAll(".sub-container");
+// const newGame = document.querySelector(".new_game");
+// const modal = document.querySelector(".modal");
+/*--------------------------------------------------------------------------------------------------------------------------------*/
+// OBJETO - expor tudo que é necessário
+const gameboard = (() => {
+  const board = [];
   const rows = 3;
   const colums = 3;
 
@@ -21,129 +25,200 @@ function gameboard() {
       board[i].push("");
     }
   }
-  board[0][1] = "X";
-  console.table(board);
-}
-gameboard();
 
-function createPlayer(name) {
-  // criando jogador
-  const discordName = "@" + name;
-  let reputation = 0; //  vitórias
-  const getReputation = () => reputation; // retorna as vitórias do jogador
-  const giveReputation = () => reputation++; // função chamada a cada vitória acrescentando +1
-  return { discordName, getReputation, giveReputation }; //permissões para ser vistas e alteradas fora da função.
-}
+  // TODO: criar método pra atualizar a board
+  function atualizarBoard(row, col, value) {
+    board[row][col] = value;
+  }
+  // TODO: criar método para resetar a board
 
-function gameController(jogadorUm, jogadorDois) {
-  // controle do jogo
+  return { board, atualizarBoard };
+})();
+/*----------------------------------------------------------------------------------------------------------------------------*/
+const gameController = (() => {
+  // intermediaario
+  // EU CONTROLO O JOGO
+  let marcarFimRodadas = 1;
+  const getMarcarFimRodadas = () => marcarFimRodadas;
+  const setMarcarFimRodadas = () => marcarFimRodadas++;
+  let ganhou = false;
+  const players = [];
 
-  let marcarFimRodadas = 9;
-  
-  const playerOne = createPlayer(jogadorUm);
-  const playertwo = createPlayer(jogadorDois);
+  function addPlayer(player) {
+    players.push(player);
+    //console.log(nome)
+  }
 
-  const players = [
-    // crio um array de objetos
-    {
-      name: playerOne,
-      token: "X",
-    },
-    {
-      name: playertwo,
-      token: "O",
-    },
-  ];
- const getMarcarFimRodadas = () => marcarFimRodadas;
- const setMarcarFimRodadas = () => marcarFimRodadas--;
-  const getPlayerOne = () => players[0];
-  const getPlayerTwo = () => players[1];
-  return {
-    jogadorOne: getPlayerOne,
-    jogadorTwo: getPlayerTwo,
-    setMarcarFimRodadas,
-    getMarcarFimRodadas,
-  };
-}
-const controledoJogo = gameController("Ana", "Mariana");
-
-subContainer.forEach((subContainer) => {
-  subContainer.addEventListener("click", () => {
-    const line = subContainer.dataset.line;
-    const column = subContainer.dataset.column;
-    const position = subContainer.dataset.position;
-  
-    const playerOne = controledoJogo.jogadorOne();
-    const playerTwo = controledoJogo.jogadorTwo();
-
-    const playerOneDiscord = playerOne.name.discordName;
-    const playerOneToken = playerOne.token;
-   
-    const playerTwoDiscord = playerTwo.name.discordName;
-    const playerTwoToken = playerTwo.token;
-
-    if (controledoJogo.getMarcarFimRodadas() % 2 !== 0) {
-      
-      console.log(`Vez de: ${playerOneDiscord}`);
-
-      board[line][column] = playerOne.token;
-
-      subContainer.textContent = playerOneToken;
-    
-      verification(playerOne.token);
-
-      controledoJogo.setMarcarFimRodadas();
-      
-    } else{
-     
-      console.log(`Vez de: ${playerTwoDiscord}`);
-
-      board[line][column] = playerTwo.token;
-      subContainer.textContent = playerTwoToken;
-
-      verification(playerTwoToken);
-      controledoJogo.setMarcarFimRodadas();
-    }
-     if(controledoJogo.getMarcarFimRodadas() === 0){
-      // fim do jogo
-     }
-
-  });
-});
-
-function verification(token) {
-  const ganhouNaLinha = board.some((line) =>
-    line.every((celula) => celula === token),
-  );
-  if (ganhouNaLinha) return console.log(`o token ${token}, ganhou***********`);
-
-  for (let i = 0; i < 3; i++) {
-    // coluna
-    let ganhou = true;
-    for (let j = 0; j < 3; j++) {
-      // linha
-      if (board[j][i] !== token) {
-        ganhou = false;
-        break;
-      }
-    }
-
-    if (ganhou) {
-      console.log(`o token ${token} ganhou ----------------`);
+  function getPlayer(numJogador) {
+    const player = players?.[numJogador - 1];
+    if (!player) {
+      console.error("Erro ao recuperar jogador");
       return;
     }
+
+    return player;
   }
 
-  // se eu chegar aqui, é pq nao ganhou
-
-  if (board[0][0] === token && board[1][1] === token && board[2][2] === token) {
-    console.log(`o token ${token}, ganhou`);
-    return;
+  function rowValidation(token) {
+    const ganhouNaLinha = gameboard.board.some((line) =>
+      line.every((celula) => celula === token),
+    );
+    if (ganhouNaLinha) {
+      return true;
+    }
+    return false;
   }
-  if (board[0][2] === token && board[1][1] === token && board[2][0] === token) {
-    console.log(`o token ${token}, ganhou`);
-    return;
-  }
-  return false;
-}
 
+  function columnValidation(token) {
+    for (let i = 0; i < 3; i++) {
+      // coluna
+      let ganhou = true;
+      for (let j = 0; j < 3; j++) {
+        // linha
+        if (gameboard.board[j][i] !== token) {
+          ganhou = false;
+          break;
+        }
+      }
+
+      if (ganhou) {
+        console.log(`Congratulations, you won!`);
+        return;
+      }
+    }
+  }
+
+  function mainDiagonalValidation(token) {
+    if (
+      gameboard.board[0][0] === token &&
+      gameboard.board[1][1] === token &&
+      gameboard.board[2][2] === token
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function secundaryDiagonalValidation(token) {
+    if (
+      gameboard.board[0][2] === token &&
+      gameboard.board[1][1] === token &&
+      gameboard.board[2][0] === token
+    ) {
+      return true;
+    }
+    return false;
+  }
+  // EU DECIDO QNDO UM JOGADOR VAI JOGAR, QNDO A BOARD VAI ATUALIZAR, ET
+
+  function realizarJogada(row, col) {
+    // TODO: recuperar o token do jogador atual
+    if (gameboard.board[row][col] !== "") {
+      ganhou = false;
+    }
+
+    const player = getMarcarFimRodadas() % 2 !== 0 ? players[0] : players[1];
+    gameboard.atualizarBoard(row, col, player.token);
+    setMarcarFimRodadas();
+    if (
+      rowValidation(player.token) ||
+      columnValidation(player.token) ||
+      mainDiagonalValidation(player.token) ||
+      secundaryDiagonalValidation(player.token)
+    ) {
+      ganhou = true;
+    }
+
+    return { ganhou, player };
+  }
+
+  return {
+    addPlayer,
+    getPlayer,
+    setMarcarFimRodadas,
+    getMarcarFimRodadas,
+    realizarJogada,
+  };
+})();
+/*-----------------------------------------------------------------------------------------------------------------------------------*/
+// EU SÓ ATUALIZO O HTML
+const displayController = ((board = gameboard, controller = gameController) => {
+  const form = document.querySelector(".my-form");
+  const subContainers = document.querySelectorAll(".sub-container");
+  const newGame = document.querySelector(".new_game");
+  const modal = document.querySelector(".modal");
+
+  // MÉTODOS DO DOM
+  function openModal() {
+    modal.showModal();
+  }
+
+  //cria os 2 jogadores
+  function createPlayers(e) {
+    e.preventDefault();
+    //dados do input salvo na variavel
+
+    //auxiliar p recuperar os dados do usuário
+    const players = [
+      {
+        name: document.getElementById("player_one").value,
+        token: "X",
+      },
+      {
+        name: document.getElementById("player_two").value,
+        token: "O",
+      },
+    ];
+    //enviar jogadores
+    players.forEach((player) => {
+      controller.addPlayer(createPlayer(player.name, player.token));
+    });
+
+    modal.close();
+  }
+  //cria e retorna obj dos jogadores
+  function createPlayer(name, token) {
+    const discordName = "@" + name;
+    let reputation = 0; //  vitórias
+    const getReputation = () => reputation; // retorna as vitórias do jogador
+    const giveReputation = () => reputation++; // função chamada a cada vitória acrescentando +1
+    return { discordName, token, getReputation, giveReputation }; //permissões para ser vistas e alteradas fora da função.
+  }
+
+  //recebendo as posições da jogada.
+  function handleSubContainer(e) {
+    const subContainer = e.currentTarget;
+    const row = subContainer.dataset.line;
+    const column = subContainer.dataset.column;
+    const position = subContainer.dataset.position;
+    const playerOne = document.querySelector(".user_name_one");
+    const playertwo = document.querySelector(".user_name_two");
+    const gameOver = document.querySelector(".game_over");
+    //console.log(`I´m linha: ${row}, I´m column: ${column}, and I´m position: ${position}`);
+    // board.atualizarBoard(row, column, ) - chama isso no controller e ele quem sabe quem é o jogador atual (token)
+
+    const estado = controller.realizarJogada(row, column);
+
+    if (estado.ganhou === true) {
+      // faz alguma coisa
+      // estado.linha estado.coluna
+      setTimeout(() => {
+        gameOver.textContent = `Parabéns! O jogador "${estado.player.discordName}" venceu!`;
+      }, 100);
+    }
+    // Mostrar na tela
+    subContainer.textContent = estado.player.token;
+    playerOne.textContent = controller.players[0].discordName; // os nomes Não estao aparecendo na tela
+    playertwo.textContent = controller.players[1].discordName;
+  }
+
+  // EVENT LISTENERS
+  newGame.addEventListener("click", openModal);
+  form.addEventListener("submit", createPlayers);
+  subContainers.forEach((subContainer) => {
+    subContainer.addEventListener("click", handleSubContainer);
+  });
+
+  // clicar no reset limpar tudo
+  // quando termna o jogo e ninguem ganha nao mostra game over
+})();
