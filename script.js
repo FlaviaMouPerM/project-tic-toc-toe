@@ -22,7 +22,7 @@ const gameboard = (() => {
   for (let i = 0; i < rows; i++) {
     board.push([]);
     for (let j = 0; j < colums; j++) {
-      board[i].push("");
+      board[i].push('');
     }
   }
 
@@ -52,7 +52,7 @@ const gameController = (() => {
   function getPlayer(numJogador) {
     const player = players?.[numJogador - 1];
     if (!player) {
-      console.error("Erro ao recuperar jogador");
+      console.error('Erro ao recuperar jogador');
       return;
     }
 
@@ -63,10 +63,8 @@ const gameController = (() => {
     const ganhouNaLinha = gameboard.board.some((line) =>
       line.every((celula) => celula === token),
     );
-    if (ganhouNaLinha) {
-      return true;
-    }
-    return false;
+
+    return ganhouNaLinha;
   }
 
   function columnValidation(token) {
@@ -89,31 +87,25 @@ const gameController = (() => {
   }
 
   function mainDiagonalValidation(token) {
-    if (
+    return (
       gameboard.board[0][0] === token &&
       gameboard.board[1][1] === token &&
       gameboard.board[2][2] === token
-    ) {
-      return true;
-    }
-    return false;
+    );
   }
 
   function secundaryDiagonalValidation(token) {
-    if (
+    return (
       gameboard.board[0][2] === token &&
       gameboard.board[1][1] === token &&
       gameboard.board[2][0] === token
-    ) {
-      return true;
-    }
-    return false;
+    );
   }
   // EU DECIDO QNDO UM JOGADOR VAI JOGAR, QNDO A BOARD VAI ATUALIZAR, ET
 
   function realizarJogada(row, col) {
     // TODO: recuperar o token do jogador atual
-    if (gameboard.board[row][col] !== "") {
+    if (gameboard.board[row][col] !== '') {
       ganhou = false;
     }
 
@@ -143,10 +135,10 @@ const gameController = (() => {
 /*-----------------------------------------------------------------------------------------------------------------------------------*/
 // EU SÓ ATUALIZO O HTML
 const displayController = ((board = gameboard, controller = gameController) => {
-  const form = document.querySelector(".my-form");
-  const subContainers = document.querySelectorAll(".sub-container");
-  const newGame = document.querySelector(".new_game");
-  const modal = document.querySelector(".modal");
+  const form = document.querySelector('.my-form');
+  const subContainers = document.querySelectorAll('.sub-container');
+  const newGame = document.querySelector('.new_game');
+  const modal = document.querySelector('.modal');
 
   // MÉTODOS DO DOM
   function openModal() {
@@ -161,12 +153,12 @@ const displayController = ((board = gameboard, controller = gameController) => {
     //auxiliar p recuperar os dados do usuário
     const players = [
       {
-        name: document.getElementById("player_one").value,
-        token: "X",
+        name: document.getElementById('player_one').value,
+        token: 'X',
       },
       {
-        name: document.getElementById("player_two").value,
-        token: "O",
+        name: document.getElementById('player_two').value,
+        token: 'O',
       },
     ];
     //enviar jogadores
@@ -178,7 +170,7 @@ const displayController = ((board = gameboard, controller = gameController) => {
   }
   //cria e retorna obj dos jogadores
   function createPlayer(name, token) {
-    const discordName = "@" + name;
+    const discordName = '@' + name;
     let reputation = 0; //  vitórias
     const getReputation = () => reputation; // retorna as vitórias do jogador
     const giveReputation = () => reputation++; // função chamada a cada vitória acrescentando +1
@@ -190,10 +182,10 @@ const displayController = ((board = gameboard, controller = gameController) => {
     const subContainer = e.currentTarget;
     const row = subContainer.dataset.line;
     const column = subContainer.dataset.column;
-    const position = subContainer.dataset.position;
-    const playerOne = document.querySelector(".user_name_one");
-    const playertwo = document.querySelector(".user_name_two");
-    const gameOver = document.querySelector(".game_over");
+    // const position = subContainer.dataset.position; // TODO: remover ou usar - não tá a ser utilizada
+    const playerOne = document.querySelector('.user_name_one');
+    const playertwo = document.querySelector('.user_name_two');
+    const gameOver = document.querySelector('.game_over');
     //console.log(`I´m linha: ${row}, I´m column: ${column}, and I´m position: ${position}`);
     // board.atualizarBoard(row, column, ) - chama isso no controller e ele quem sabe quem é o jogador atual (token)
 
@@ -213,10 +205,10 @@ const displayController = ((board = gameboard, controller = gameController) => {
   }
 
   // EVENT LISTENERS
-  newGame.addEventListener("click", openModal);
-  form.addEventListener("submit", createPlayers);
+  newGame.addEventListener('click', openModal);
+  form.addEventListener('submit', createPlayers);
   subContainers.forEach((subContainer) => {
-    subContainer.addEventListener("click", handleSubContainer);
+    subContainer.addEventListener('click', handleSubContainer);
   });
 
   // clicar no reset limpar tudo

@@ -79,18 +79,18 @@
         ></div>
       </div>
       <div class="btn">
-        <button type="submit" class="new_game">New Game</button>
-        <button type="reset">Reset</button>
+        <button type="button" class="new_game">New Game</button>
+        <button type="reset" form="new-game-form">Reset</button>
       </div>
 
       <dialog class="modal">
-        <form class="my-form">
+        <form class="my-form" id="new-game-form">
           <div class="style-form">
-            <label for="playerOne">Player One</label>
+            <label for="player_one">Player One</label>
             <input type="text" name="playerOne" id="player_one" />
           </div>
           <div class="style-form">
-            <label for="playertwo">Player Two</label>
+            <label for="player_two">Player Two</label>
             <input type="text" name="playertwo" id="player_two" />
           </div>
           <div class="btn start">
