@@ -32,16 +32,33 @@ const gameboard = (() => {
   }
   // TODO: criar método para resetar a board
 
-  return { board, atualizarBoard };
+  function resetBoard() {
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < colums; j++) {
+        board[i][j] = "";
+      }
+    }
+  }
+  return {
+    board,
+    atualizarBoard,
+    resetBoard,
+  };
 })();
 /*----------------------------------------------------------------------------------------------------------------------------*/
 const gameController = (() => {
   // intermediaario
   // EU CONTROLO O JOGO
-  let marcarFimRodadas = 1;
-  const getMarcarFimRodadas = () => marcarFimRodadas;
-  const setMarcarFimRodadas = () => marcarFimRodadas++;
+  const createRound = (() => {
+    let marcarFimRodadas = 0;
+    const getMarcarFimRodadas = () => marcarFimRodadas;
+    const setMarcarFimRodadas = () => marcarFimRodadas++;
+    const resetRodadas = () => (marcarFimRodadas = 0);
+    return { getMarcarFimRodadas, setMarcarFimRodadas, resetRodadas };
+  })();
+
   let ganhou = false;
+  let fimdeJogo = false;
   const players = [];
 
   function addPlayer(player) {
@@ -82,9 +99,9 @@ const gameController = (() => {
       }
 
       if (ganhou) {
-        console.log(`Congratulations, you won!`);
-        return;
+        return (ganhou = true);
       }
+      return false;
     }
   }
 
@@ -113,13 +130,16 @@ const gameController = (() => {
 
   function realizarJogada(row, col) {
     // TODO: recuperar o token do jogador atual
-    if (gameboard.board[row][col] !== "") {
-      ganhou = false;
+    if (gameboard.board[row][col] !== "" || ganhou || fimdeJogo) {
+      return {
+        jogadaInvalida: true,
+      };
     }
 
-    const player = getMarcarFimRodadas() % 2 !== 0 ? players[0] : players[1];
+    const player =
+      createRound.getMarcarFimRodadas() % 2 === 0 ? players[0] : players[1];
     gameboard.atualizarBoard(row, col, player.token);
-    setMarcarFimRodadas();
+    createRound.setMarcarFimRodadas();
     if (
       rowValidation(player.token) ||
       columnValidation(player.token) ||
@@ -128,16 +148,27 @@ const gameController = (() => {
     ) {
       ganhou = true;
     }
+    if (createRound.getMarcarFimRodadas() === 9 && !ganhou) {
+      fimdeJogo = true; ///erro aqui
+    }
 
-    return { ganhou, player };
+    console.log(`eu sou a rodada ${createRound.getMarcarFimRodadas}`);
+    return { ganhou, player, players, fimdeJogo, jogadaInvalida: false };
+  }
+
+  function resetGame() {
+    createRound.resetRodadas();
+    ganhou = false;
+    fimdeJogo = false;
+    gameboard.resetBoard();
   }
 
   return {
     addPlayer,
     getPlayer,
-    setMarcarFimRodadas,
-    getMarcarFimRodadas,
+    getMarcarFimRodadas: createRound.getMarcarFimRodadas,
     realizarJogada,
+    resetGame,
   };
 })();
 /*-----------------------------------------------------------------------------------------------------------------------------------*/
@@ -147,7 +178,14 @@ const displayController = ((board = gameboard, controller = gameController) => {
   const subContainers = document.querySelectorAll(".sub-container");
   const newGame = document.querySelector(".new_game");
   const modal = document.querySelector(".modal");
-
+  const reset = document.querySelector(".reset");
+  const theme = document.querySelector(".toggle_theme");
+  const body = document.body;
+  let playerOne;
+  let playerOneToken = document.querySelector(".user_one_token");
+  let playertwo;
+  let playertwoToken = document.querySelector(".user_two_token");
+  let gameOver;
   // MÉTODOS DO DOM
   function openModal() {
     modal.showModal();
@@ -156,9 +194,7 @@ const displayController = ((board = gameboard, controller = gameController) => {
   //cria os 2 jogadores
   function createPlayers(e) {
     e.preventDefault();
-    //dados do input salvo na variavel
 
-    //auxiliar p recuperar os dados do usuário
     const players = [
       {
         name: document.getElementById("player_one").value,
@@ -191,34 +227,54 @@ const displayController = ((board = gameboard, controller = gameController) => {
     const row = subContainer.dataset.line;
     const column = subContainer.dataset.column;
     const position = subContainer.dataset.position;
-    const playerOne = document.querySelector(".user_name_one");
-    const playertwo = document.querySelector(".user_name_two");
-    const gameOver = document.querySelector(".game_over");
+    playerOne = document.querySelector(".user_name_one");
+    playertwo = document.querySelector(".user_name_two");
+    gameOver = document.querySelector(".game_over");
     //console.log(`I´m linha: ${row}, I´m column: ${column}, and I´m position: ${position}`);
     // board.atualizarBoard(row, column, ) - chama isso no controller e ele quem sabe quem é o jogador atual (token)
 
     const estado = controller.realizarJogada(row, column);
 
+    if (estado.jogadaInvalida === true) return; // nao permit casa ocupada
     if (estado.ganhou === true) {
       // faz alguma coisa
-      // estado.linha estado.coluna
-      setTimeout(() => {
-        gameOver.textContent = `Parabéns! O jogador "${estado.player.discordName}" venceu!`;
-      }, 100);
+      gameOver.textContent = `Parabéns! O jogador "${estado.player.discordName}" venceu!`;
+    }
+    if (estado.fimdeJogo === true) {
+      gameOver.textContent = `Fim de Jogo! Deu Velha!`;
     }
     // Mostrar na tela
     subContainer.textContent = estado.player.token;
-    playerOne.textContent = controller.players[0].discordName; // os nomes Não estao aparecendo na tela
-    playertwo.textContent = controller.players[1].discordName;
+    if (estado.players[0])
+      playerOne.textContent = estado.players[0].discordName;
+    playerOneToken.textContent = estado.players[0].token;
+    if (estado.players[1])
+      playertwo.textContent = estado.players[1].discordName;
+    playertwoToken.textContent = estado.players[1].token;
+  }
+
+  function resetAll() {
+    subContainers.forEach((marker) => {
+      marker.textContent = "";
+    });
+    controller.resetGame();
+    gameOver.textContent = "";
+    form.reset();
+    playerOne.textContent = "";
+    playertwo.textContent = "";
+    playerOneToken.textContent = "";
+    playertwoToken.textContent = "";
+    board.resetBoard();
   }
 
   // EVENT LISTENERS
   newGame.addEventListener("click", openModal);
+  theme.addEventListener("click", () => {
+    body.classList.toggle("dark-mode");
+  });
+  reset.addEventListener("click", resetAll);
   form.addEventListener("submit", createPlayers);
   subContainers.forEach((subContainer) => {
     subContainer.addEventListener("click", handleSubContainer);
   });
-
-  // clicar no reset limpar tudo
-  // quando termna o jogo e ninguem ganha nao mostra game over
 })();

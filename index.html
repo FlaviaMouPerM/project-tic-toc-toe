@@ -6,22 +6,33 @@
     <link rel="stylesheet" href="style.css" />
     <title>Project-tic-tac-toe</title>
   </head>
-  <body>
-    <header><p>Project-tic-tac-toe</p></header>
+  <body class="dark-mode">
+    <header><div>
+      <h1>Project tic-tac-toe</h1>
+    </div>
+    <div>
+      <button class="toggle_theme">Theme</button>
+    </div>
+    </header>
     <main>
-      <div class="users">
+      <div >
+        <div class="users">
         <div class="players">
           <h2>Player One</h2>
           <p class="user_name_one"></p>
+          <p class="user_one_token"></p>
         </div>
         <div class="players">
           <h2>Player Two</h2>
           <p class="user_name_two"></p>
+          <p class="user_two_token"></p>
         </div>
-        <div>
+        </div>
+        <div class="show_game_over">
         <p class="game_over"></p>
         </div>
       </div>
+
       <div class="container">
         <div
           class="sub-container"
@@ -80,7 +91,7 @@
       </div>
       <div class="btn">
         <button type="submit" class="new_game">New Game</button>
-        <button type="reset">Reset</button>
+        <button type="reset" class="reset">Reset</button>
       </div>
 
       <dialog class="modal">
@@ -88,6 +99,7 @@
           <div class="style-form">
             <label for="playerOne">Player One</label>
             <input type="text" name="playerOne" id="player_one" />
+
           </div>
           <div class="style-form">
             <label for="playertwo">Player Two</label>
